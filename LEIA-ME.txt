@@ -1,0 +1,21 @@
+SALA DE TELA - PACOTE PARA GERAR INSTALADORES
+
+Este pacote contém o app web original empacotado para:
+- Windows: instalador .exe (NSIS)
+- Android: APK de teste (debug)
+
+COMO GERAR OS ARQUIVOS PELO GITHUB
+1. Extraia este ZIP.
+2. Envie os arquivos e pastas para a raiz do repositório Aminpage/tela- (mantenha .github).
+3. Faça commit na branch main ou master.
+4. No GitHub, abra Actions > Gerar instaladores.
+5. Aguarde os dois jobs terminarem.
+6. Baixe os artefatos:
+   - Sala-de-Tela-Windows-Setup: contém o instalador .exe
+   - Sala-de-Tela-Android-APK: contém o APK
+
+IMPORTANTE
+- O ambiente desta conversa não possui Android SDK/Gradle; por isso não é possível compilar e anexar APK/.exe reais aqui.
+- O workflow do GitHub Actions compila os dois instaladores na nuvem.
+- O APK gerado é debug e serve para instalação/teste; publicação na Play Store exige assinatura de release.
+- O app original usa captura de tela via navegador. No Android, o sistema/navegador pode limitar captura/transmissão; o APK não garante que transmitir a tela do celular funcione.
