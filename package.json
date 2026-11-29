@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win nsis",
-    "build:android": "cap sync android"
+    "build:android": "cap sync android",
+    "dist": "electron-builder --win nsis"
   },
   "devDependencies": {
     "@capacitor/android": "^7.4.3",
@@ -20,8 +21,15 @@
   "build": {
     "appId": "br.com.aminpage.saladetela",
     "productName": "Sala de Tela",
-    "files": ["main.js", "public/**/*"],
-    "win": { "target": ["nsis"], "icon": "icon.ico" },
+    "files": [
+      "main.js",
+      "public/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
