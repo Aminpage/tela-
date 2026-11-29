@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1f">
+<title>Sala de Tela</title>
+<style>
+:root{--bg:#fff;--p:#f4f4f5;--fg:#18181b;--mut:#71717a;--line:#e4e4e7;--acc:#4f46e5;--red:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f12;--p:#1a1a1f;--fg:#ececf1;--mut:#8b8b96;--line:#2a2a31}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer,#lb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--line)}
+footer{border:0;border-top:1px solid var(--line);justify-content:center}
+header b{margin-right:auto;font-size:15px}
+button,input,select{font:inherit;font-size:16px;padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+button{cursor:pointer;touch-action:manipulation}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.r{background:var(--red);color:#fff;border-color:var(--red)}
+#bd{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:4px}#bd:empty{display:none}
+#lb{display:none}#lk{flex:1;min-width:0;font-family:monospace;font-size:13px}
+.app{flex:1;min-height:0;display:flex;position:relative}
+main{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px;background:#000;position:relative}
+video{width:100%;height:100%;object-fit:contain;display:none;background:#000}
+#st{color:#aaa;text-align:center;padding:20px;max-width:460px;position:absolute}
+#tap{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:3}
+#tap button{font-size:18px;padding:14px 22px}
+aside{width:260px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+aside.h{display:none}
+#ch{flex:1;overflow:auto;padding:8px 12px;word-break:break-word;-webkit-overflow-scrolling:touch}#ch p{margin:0 0 6px}#ch b{color:var(--acc)}
+#cf{display:flex;gap:6px;padding:8px}#cf input{flex:1;min-width:0}
+.m{color:var(--mut);font-size:12px}
+body.v .hc,body.nohost .hc{display:none}
+@media(max-width:700px),(max-height:500px){
+  header{padding:6px 10px}#nm{width:110px}
+  aside{position:absolute;left:0;right:0;bottom:0;width:auto;height:55%;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;z-index:5;transform:translateY(105%);transition:transform .2s}
+  aside.open{transform:none}
+  body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+  header{order:1}#lb{order:2}#jn{order:2}
+  footer{order:3;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:0;border-bottom:1px solid var(--line)}
+  footer>*{flex:none}
+  .app{order:4}
+  main{padding:0}
+}
+@media (max-height:500px){
+  body{padding-bottom:calc(env(safe-area-inset-bottom) + 36px)}
+  header,#lb{display:none!important}
+  footer{padding:4px 10px}footer button,footer select{min-height:34px;padding:4px 10px}
+  aside{left:auto;right:0;top:0;bottom:0;width:min(48%,340px);height:auto;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)}
+  aside.open{transform:none}
+}
+</style>
+</head>
+<body>
+<header><b>Sala de Tela</b><span id="n" class="m"></span><span id="sx" class="m"></span><input id="nm" placeholder="Seu nome" maxlength="20" style="width:120px" autocomplete="nickname"></header>
+<div id="lb">
+  <input id="lk" readonly onclick="this.select()" aria-label="Link da sala">
+  <button class="p" id="cp" onclick="copyLink()">Copiar link</button>
+  <button id="sh" onclick="shareLink()" style="display:none">Compartilhar</button>
+</div>
+<form id="jn" onsubmit="return joinLink()" style="display:none;gap:8px;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--line)"><input id="jl" placeholder="Cole aqui o link da sala" style="flex:1;min-width:0" inputmode="url" autocapitalize="off" autocorrect="off"><button class="p">Entrar</button></form>
+<div class="app">
+  <main>
+    <div id="st">Carregando…</div>
+    <video id="v" autoplay playsinline controls></video>
+    <div id="tap"><button class="p" onclick="unmute()">▶ Toque para assistir</button></div>
+  </main>
+  <aside id="as">
+    <div id="ch"></div>
+    <form id="cf" onsubmit="return chat()"><input id="ci" placeholder="Mensagem" maxlength="500" enterkeyhint="send"><button class="p">Enviar</button></form>
+  </aside>
+</div>
+<footer>
+  <span class="hc"><button id="mt" onclick="micToggle()">🎤 Mic: ligado</button></span>
+  <select class="hc" id="pf" onchange="pf()" title="Perfil de qualidade"><option value="720,30,2.5">Econômico (720p30)</option><option value="1080,30,5" selected>Equilibrado (1080p30)</option><option value="1080,60,8">Alta (1080p60)</option><option value="1080,60,12">Máxima, estilo OBS (1080p60)</option><option value="1080,120,12">Experimental (120 fps)</option></select>
+  <select class="hc" id="res"><option value="0">Resolução: auto</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select>
+  <select class="hc" id="fps"><option>15</option><option selected>30</option><option>60</option><option>120</option></select>
+  <select class="hc" id="bit" title="Taxa de envio por espectador"><option value="2.5">2,5 Mb/s</option><option value="4">4 Mb/s</option><option value="5" selected>5 Mb/s</option><option value="6">6 Mb/s</option><option value="8">8 Mb/s</option><option value="10">10 Mb/s</option><option value="12">12 Mb/s</option></select>
+  <select class="hc" id="hint"><option value="">Equilibrado</option><option value="motion" selected>Movimento (fluido)</option><option value="detail">Detalhe (texto)</option></select>
+  <button class="p hc" id="b" onclick="toggle()">🖥️ Transmitir tela</button>
+  <button onclick="fs()">⛶ Tela cheia</button>
+  <button id="cb" onclick="chatToggle()">💬 Chat<span id="bd"></span></button>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var peer,out,scr,mic,micOn=true,conns={},conn,roomId=location.hash.replace('#',''),isView=!!roomId,retry,wl,unread=0,statT,last={},calls={};
+var mobile=function(){return matchMedia('(max-width:700px),(max-height:500px)').matches};
+function st(t){$('st').textContent=t;$('st').style.display=t?'block':'none'}
+function name(){return $('nm').value.trim()||'Convidado'}
+function link(id){return location.href.split('#')[0]+'#'+id}
+function showLink(u){$('lk').value=u;$('lb').style.display='flex';if(navigator.share)$('sh').style.display=''}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(function(ok,no){var l=$('lk');l.select();l.setSelectionRange(0,9999);document.execCommand('copy')?ok():no()});
+}
+function copyLink(){
+  copyText($('lk').value).then(function(){$('cp').textContent='Copiado ✓'},function(){$('lk').select();$('cp').textContent='Segure e copie'});
+  setTimeout(function(){$('cp').textContent='Copiar link'},2000);
+}
+function shareLink(){navigator.share({title:'Assista minha tela',text:'Entre para assistir minha tela:',url:$('lk').value}).catch(function(){})}
+function joinLink(){var v=$('jl').value.trim(),i=v.indexOf('#'),id=(i>=0?v.slice(i+1):v).replace(/[^A-Za-z0-9_-]/g,'');if(id){location.hash=id;location.reload()}return false}
+function fs(){
+  var v=$('v');
+  if(v.requestFullscreen) v.requestFullscreen().catch(function(){});
+  else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+  else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+}
+async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible')return;
+  if(isView||out)lock();
+  if(isView&&peer&&!peer.destroyed&&(!conn||!conn.open))connect();
+});
+
+/* chat */
+function chatToggle(){
+  var a=$('as');
+  if(mobile()){a.classList.toggle('open');if(a.classList.contains('open')){unread=0;$('bd').textContent='';setTimeout(function(){$('ch').scrollTop=1e9},50)}}
+  else a.classList.toggle('h');
+}
+function addMsg(n,t,mine){
+  var p=document.createElement('p'),b=document.createElement('b');
+  b.textContent=String(n||'Convidado').slice(0,20)+': ';
+  p.appendChild(b);p.appendChild(document.createTextNode(String(t||'').slice(0,500)));
+  var c=$('ch');c.appendChild(p);c.scrollTop=c.scrollHeight;
+  if(mobile()&&!mine&&!$('as').classList.contains('open')){unread++;$('bd').textContent=unread}
+}
+function bcast(m){Object.keys(conns).forEach(function(k){conns[k].open&&conns[k].send(m)})}
+function chat(){
+  var t=$('ci').value.trim();$('ci').value='';
+  if(!t) return false;
+  var m={t:'chat',n:name(),x:t};
+  if(isView){conn&&conn.open&&conn.send(m)}else{addMsg(m.n,m.x,true);bcast(m)}
+  return false;
+}
+function count(){var n=Object.keys(conns).length;$('n').textContent=n+(n===1?' espectador':' espectadores');bcast({t:'count',n:n})}
+
+/* transmissor */
+async function gdm(v,a){return navigator.mediaDevices.getDisplayMedia({video:v,audio:a})}
+function toggle(){out?stop():share()}
+async function share(){
+  var h=+$('res').value,vc={frameRate:{ideal:+$('fps').value}};
+  if(h){vc.height={ideal:h};vc.width={ideal:Math.round(h*16/9)}}
+  var s;
+  try{
+    try{s=await gdm(vc,true)}catch(e){if(e.name==='NotAllowedError'||e.name==='AbortError')throw e;s=await gdm(vc,false)}
+  }catch(e){st(e.name==='NotAllowedError'?'Captura negada ou cancelada. Toque em Transmitir e escolha uma tela.':'Erro: '+e.name+' '+(e.message||''));return}
+  var ac=new AudioContext(),dst=ac.createMediaStreamDestination(),has=false;
+  if(s.getAudioTracks().length){ac.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(dst);has=true}
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mic.getAudioTracks()[0].enabled=micOn;ac.createMediaStreamSource(mic).connect(dst);has=true}catch(e){mic=null}
+  scr=s;var vt=s.getVideoTracks()[0];
+  if($('hint').value)vt.contentHint=$('hint').value;
+  vt.onended=stop;
+  out=new MediaStream([vt].concat(has?dst.stream.getAudioTracks():[]));
+  $('b').textContent='⏹ Parar';$('b').className='r hc';
+  st('Conectando ao servidor de sinalização…');lock();last={};statT=setInterval(stats,2000);
+  peer=new Peer('tela'+Math.random().toString(36).slice(2,9));
+  peer.on('open',function(id){
+    showLink(link(id));
+    copyText(link(id)).then(function(){st('Você está transmitindo. Link copiado, é só colar para quem vai assistir.')},function(){st('Você está transmitindo. Copie o link acima e envie.')});
+    count();
+  });
+  peer.on('connection',function(c){
+    c.on('open',function(){conns[c.peer]=c;count();var cl=peer.call(c.peer,out,{sdpTransform:tsdp});calls[c.peer]=cl;tune(cl)});
+    c.on('data',function(d){if(d&&d.t==='chat'){var m={t:'chat',n:String(d.n).slice(0,20),x:String(d.x).slice(0,500)};addMsg(m.n,m.x);bcast(m)}});
+    c.on('close',function(){delete conns[c.peer];delete calls[c.peer];count()});
+  });
+  peer.on('error',function(e){st('Erro de conexão: '+e.type)});
+}
+function BR(){return Math.round(+$('bit').value*1e6)}
+function pf(){var v=$('pf').value.split(',');$('res').value=v[0];$('fps').value=v[1];$('bit').value=v[2]}
+function tsdp(sdp){
+  try{
+    var kb=Math.round(BR()/1000),L=sdp.split('\r\n'),o=[],inV=false,h264=[];
+    L.forEach(function(l){var m=l.match(/^a=rtpmap:(\d+) H264\/90000/);if(m)h264.push(m[1])});
+    for(var i=0;i<L.length;i++){
+      var l=L[i];
+      if(l.indexOf('m=')===0){
+        inV=l.indexOf('m=video')===0;
+        if(inV&&h264.length){var p=l.split(' '),pt=p.slice(3);pt=h264.filter(function(x){return pt.indexOf(x)>=0}).concat(pt.filter(function(x){return h264.indexOf(x)<0}));l=p.slice(0,3).concat(pt).join(' ')}
+      }
+      o.push(l);
+      if(inV&&l.indexOf('c=')===0)o.push('b=AS:'+kb);
+    }
+    return o.join('\r\n');
+  }catch(e){return sdp}
+}
+function tune(cl,n){
+  n=n||0;var pc=cl&&cl.peerConnection,ok=false;
+  if(pc&&pc.getSenders)pc.getSenders().forEach(function(s){
+    if(!s.track||s.track.kind!=='video')return;
+    var p=s.getParameters();if(!p.encodings||!p.encodings.length)return;
+    p.encodings[0].maxBitrate=BR();p.encodings[0].maxFramerate=+$('fps').value;
+    p.degradationPreference=$('hint').value==='detail'?'maintain-resolution':'maintain-framerate';p.encodings[0].scaleResolutionDownBy=1;p.encodings[0].networkPriority='high';
+    s.setParameters(p).catch(function(){});ok=true;
+  });
+  if(!ok&&n<20)setTimeout(function(){tune(cl,n+1)},500);
+}
+async function stats(){
+  var ks=Object.keys(calls);if(!ks.length){$('sx').textContent='';return}
+  var kbps=0,fps=0,lim='',relay=false,rtt=0;
+  for(var i=0;i<ks.length;i++){
+    var pc=calls[ks[i]]&&calls[ks[i]].peerConnection;if(!pc)continue;
+    var r;try{r=await pc.getStats()}catch(e){continue}
+    var m={};r.forEach(function(x){m[x.id]=x});
+    for(var id in m){
+      var x=m[id];
+      if(x.type==='transport'&&x.selectedCandidatePairId){
+        var sel=m[x.selectedCandidatePairId];
+        if(sel){rtt=Math.max(rtt,(sel.currentRoundTripTime||0)*1000);var a=m[sel.localCandidateId],b=m[sel.remoteCandidateId];if((a&&a.candidateType==='relay')||(b&&b.candidateType==='relay'))relay=true}
+      }
+      if(x.type==='outbound-rtp'&&x.kind==='video'){
+        var l=last[ks[i]];if(l&&x.timestamp>l.t)kbps+=(x.bytesSent-l.b)*8/(x.timestamp-l.t);
+        last[ks[i]]={t:x.timestamp,b:x.bytesSent};
+        fps=Math.max(fps,x.framesPerSecond||0);
+        if(x.qualityLimitationReason&&x.qualityLimitationReason!=='none')lim=x.qualityLimitationReason;
+      }
+    }
+  }
+  $('sx').textContent=(kbps/1000).toFixed(1)+' Mb/s · '+Math.round(fps)+' fps'+(rtt?' · '+Math.round(rtt)+' ms':'')+(relay?' · via relé':'')+(lim==='cpu'?' · ⚠ processador no limite, baixe a resolução':lim==='bandwidth'?' · ⚠ internet no limite, baixe a resolução':'');
+}
+function stop(){
+  if(!out)return;
+  [scr,mic].forEach(function(s){s&&s.getTracks().forEach(function(t){t.stop()})});
+  if(peer)peer.destroy();
+  out=scr=mic=peer=null;conns={};calls={};last={};clearInterval(statT);$('sx').textContent='';unlock();
+  $('b').textContent='🖥️ Transmitir tela';$('b').className='p hc';
+  $('lb').style.display='none';$('n').textContent='';
+  st('Transmissão encerrada. O link antigo não funciona mais.');
+}
+function micToggle(){
+  micOn=!micOn;if(mic)mic.getAudioTracks()[0].enabled=micOn;
+  $('mt').textContent='🎤 Mic: '+(micOn?'ligado':'mudo');
+}
+
+/* espectador */
+function unmute(){var v=$('v');v.muted=false;v.play().catch(function(){});$('tap').style.display='none'}
+function connect(){
+  clearTimeout(retry);
+  if(conn)try{conn.close()}catch(e){}
+  conn=peer.connect(roomId,{reliable:true});
+  conn.on('open',function(){st('Conectado. Aguardando o vídeo…')});
+  conn.on('data',function(d){
+    if(!d)return;
+    if(d.t==='chat')addMsg(d.n,d.x,false);
+    if(d.t==='count')$('n').textContent=d.n+' assistindo';
+  });
+  conn.on('close',function(){
+    $('v').style.display='none';st('Transmissão encerrada ou conexão perdida. Tentando reconectar…');
+    retry=setTimeout(connect,4000);
+  });
+}
+function viewer(){
+  document.body.classList.add('v');
+  showLink(location.href);
+  st('Entrando na sala…');
+  peer=new Peer();
+  peer.on('open',connect);
+  peer.on('call',function(call){
+    call.answer();
+    call.on('stream',function(s){
+      var v=$('v');v.srcObject=s;v.style.display='block';st('');lock();
+      v.play().then(function(){$('tap').style.display='none'},function(){v.muted=true;v.play().catch(function(){});$('tap').style.display='flex'});
+    });
+  });
+  peer.on('error',function(e){
+    if(e.type==='peer-unavailable'){st('Esta transmissão não está no ar. Tentando de novo…');retry=setTimeout(connect,3000)}
+    else st('Erro de conexão: '+e.type);
+  });
+}
+
+(function(){
+  try{$('nm').value=localStorage.getItem('nm')||''}catch(e){}
+  if(!$('nm').value)$('nm').value='Convidado'+Math.floor(Math.random()*90+10);
+  $('nm').onchange=function(){try{localStorage.setItem('nm',$('nm').value)}catch(e){}};
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)||/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent))document.body.classList.add('nohost');
+  if(typeof Peer==='undefined'){st('Não foi possível carregar o componente de conexão. Verifique a internet.');return}
+  if(isView)viewer();
+  else if(document.body.classList.contains('nohost')){$('jn').style.display='flex';st('Este aparelho só consegue assistir (celulares não transmitem a tela pelo navegador). Abra o link de uma sala para assistir, ou use um computador para transmitir.')}
+  else st('Toque em “Transmitir tela”. Depois é só enviar o link para quem vai assistir.');
+})();
+</script>
+</body>
+</html>
